@@ -16,6 +16,8 @@ namespace Boids
 		[SerializeField] protected GameObject boidPrefab;
 		[SerializeField] protected Bounds spawnZone;
 		[SerializeField, Min(0)] protected int spawnAmount = 10;
+		[Space]
+		[SerializeField] protected bool enableDebug = false;
 
 		private class BoidSpawnerAuthoringBaker : Baker<BoidSpawnerAuthoring>
 		{
@@ -38,6 +40,9 @@ namespace Boids
 
 		protected void OnDrawGizmos()
 		{
+			if (!enableDebug)
+				return;
+
 			Color lColor = new Color(0f, 1f, 1f, .5f);
 			Gizmos.color = lColor;
 			Gizmos.DrawWireCube(spawnZone.center, spawnZone.size);
@@ -45,6 +50,9 @@ namespace Boids
 
 		protected void OnDrawGizmosSelected()
 		{
+			if (!enableDebug)
+				return;
+
 			Gizmos.color = Color.cyan;
 			Gizmos.DrawWireCube(spawnZone.center, spawnZone.size);
 		}

@@ -1,19 +1,25 @@
-using System.ComponentModel;
 using Unity.Burst;
-using Unity.Burst.Intrinsics;
 using Unity.Entities;
-using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Transforms;
+using Random = Unity.Mathematics.Random;
 
 namespace Boids
 {
-	public partial struct BoidPhysicsSystem : ISystem
+	public partial struct BoidGroupingSystem : ISystem
 	{
 		private struct DirectionData
 		{
 			public float3 positionSum;
 			public float weight;
+		}
+
+		private Random random;
+
+		[BurstCompile]
+		public void OnCreate(ref SystemState pState)
+		{
+			random = new Random(123);
 		}
 
 		[BurstCompile]
@@ -34,6 +40,10 @@ namespace Boids
 						continue;
 
 					float3 lOffset = lOtherTransform.ValueRO.Position - lTransform.ValueRO.Position;
+
+					if (math.acos(math.dot(math.normalize(lOffset), math.normalize(lBoid.ValueRO.direction))) > lBoid.ValueRO.fov)
+						continue;
+
 					float lDistanceSqr = lOffset.x * lOffset.x + lOffset.y * lOffset.y + lOffset.z * lOffset.z;
 
 					lAlone = false;
@@ -62,19 +72,30 @@ namespace Boids
 					lAttractionDirection.positionSum += lAttractionWeight * lOtherTransform.ValueRO.Position;
 				}
 
-				if (!lAlone)
+				if (lAlone)
+				{
+					// float3 lDirection = lBoid.ValueRO.direction;
+					// float lPhi = math.atan2(lDirection.z, lDirection.x);
+					// float lTheta = math.atan2(lDirection.y, math.length(lDirection.xz));
+					//
+					// lPhi += random.NextFloat(-lBoid.ValueRO.randomMovementAngle, lBoid.ValueRO.randomMovementAngle) * lDeltaTime;
+					// // lTheta += random.NextFloat(-lBoid.ValueRO.randomMovementAngle, lBoid.ValueRO.randomMovementAngle) * lDeltaTime;
+					//
+					// lBoid.ValueRW.direction = new float3(
+					// 	math.cos(lPhi) * math.sin(lTheta),
+					// 	math.cos(lTheta),
+					// 	math.sin(lPhi) * math.sin(lTheta)
+					// );
+				}
+				else
 				{
 					lBoid.ValueRW.direction = math.normalize(
-						lBoid.ValueRO.direction * 5f
-						+ math.min(lRepulsionDirection.weight, 1) * 3f * GetRepulsionDirection(lTransform.ValueRO, lRepulsionDirection)
-						+ math.min(lAlignmentDirection.weight, 1) * 1f * GetAlignmentDirection(lAlignmentDirection)
-						+ math.min(lAttractionDirection.weight, 1) * 3f * GetAttractionDirection(lTransform.ValueRO, lAttractionDirection)
+						lBoid.ValueRO.direction * lBoid.ValueRO.directionStrength
+						+ math.min(lRepulsionDirection.weight, 1) * lBoid.ValueRO.repulsionStrength * GetRepulsionDirection(lTransform.ValueRO, lRepulsionDirection)
+						+ math.min(lAlignmentDirection.weight, 1) * lBoid.ValueRO.alignmentStrength * GetAlignmentDirection(lAlignmentDirection)
+						+ math.min(lAttractionDirection.weight, 1) * lBoid.ValueRO.attractionStrength * GetAttractionDirection(lTransform.ValueRO, lAttractionDirection)
 					);
-
-					lTransform.ValueRW.Rotation = quaternion.LookRotation(lBoid.ValueRO.direction, math.up());
 				}
-
-				lTransform.ValueRW.Position += lBoid.ValueRO.direction * lBoid.ValueRO.speed * lDeltaTime;
 			}
 		}
 

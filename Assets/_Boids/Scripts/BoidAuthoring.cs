@@ -1,4 +1,3 @@
-using System;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEditor;
@@ -9,21 +8,43 @@ namespace Boids
 	public struct BoidComponent : IComponentData
 	{
 		public float3 direction;
+		public float speed;
+		public float fov;
+		public float randomMovementAngle;
+		public float raycastLength;
+
+		public float directionStrength;
+
 		public float minRepulsionDistanceSqr;
 		public float maxRepulsionDistanceSqr;
+		public float repulsionStrength;
+
 		public float minAlignmentDistanceSqr;
 		public float maxAlignmentDistanceSqr;
+		public float alignmentStrength;
+
 		public float minAttractionDistanceSqr;
 		public float maxAttractionDistanceSqr;
-		public float speed;
+		public float attractionStrength;
 	}
 
 	public class BoidAuthoring : MonoBehaviour
 	{
-		public float attractionDistance = 10;
-		public float alignmentDistance = 5;
-		public float repulsionDistance = 2;
-		public float speed = 2;
+		[Min(.1f)] public float speed = 2f;
+		[Min(.5f)] public float fov = 45f;
+		[Min(.1f)] public float randomMovementAngle = 30f;
+
+		[Header("Group behaviour")]
+		[Min(.1f)] public float directionStrength = 5f;
+		[Min(.1f)] public float attractionDistance = 10f;
+		[Min(.1f)] public float attractionStrength = 5f;
+		[Min(.1f)] public float alignmentDistance = 5f;
+		[Min(.1f)] public float alignmentStrength = 2f;
+		[Min(.1f)] public float repulsionDistance = 2f;
+		[Min(.1f)] public float repulsionStrength = 10f;
+
+		[Header("Collisions")]
+		[Min(.1f)]public float raycastLength = 1f;
 
 #if UNITY_EDITOR
 		[Header("Editor Only")]
@@ -36,13 +57,25 @@ namespace Boids
 			{
 				Entity lEntity = GetEntity(TransformUsageFlags.Dynamic);
 				AddComponent(lEntity, new BoidComponent {
+					speed = pAuthoring.speed,
+					fov = math.radians(pAuthoring.fov),
+					randomMovementAngle = math.radians(pAuthoring.randomMovementAngle),
+
+					directionStrength = pAuthoring.directionStrength,
+
 					minRepulsionDistanceSqr = 0f,
 					maxRepulsionDistanceSqr = pAuthoring.repulsionDistance * pAuthoring.repulsionDistance,
+					repulsionStrength = pAuthoring.repulsionStrength,
+
 					minAlignmentDistanceSqr = pAuthoring.repulsionDistance * pAuthoring.repulsionDistance,
 					maxAlignmentDistanceSqr = pAuthoring.alignmentDistance * pAuthoring.alignmentDistance,
+					alignmentStrength = pAuthoring.alignmentStrength,
+
 					minAttractionDistanceSqr = pAuthoring.alignmentDistance * pAuthoring.alignmentDistance,
 					maxAttractionDistanceSqr = pAuthoring.attractionDistance * pAuthoring.attractionDistance,
-					speed = pAuthoring.speed
+					attractionStrength = pAuthoring.attractionStrength,
+
+					raycastLength = pAuthoring.raycastLength,
 				});
 			}
 		}

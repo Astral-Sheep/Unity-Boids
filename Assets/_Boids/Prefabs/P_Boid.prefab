@@ -46,10 +46,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea4bc9479b324429b7ecd2aa123fb71d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attractionDistance: 4
-  alignmentDistance: 2
-  repulsionDistance: 1
   speed: 5
+  fov: 45
+  randomMovementAngle: 10
+  directionStrength: 5
+  attractionDistance: 4
+  attractionStrength: 3
+  alignmentDistance: 2
+  alignmentStrength: 1
+  repulsionDistance: 1
+  repulsionStrength: 5
+  raycastLength: 2
   meshResolution: 12
 --- !u!33 &2942822000884836150
 MeshFilter:
